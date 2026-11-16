@@ -1,0 +1,6 @@
+{
+  "name": "Lions Clubs District 322C4",
+  "description": "Official portal for Lions Clubs International District 322C4 featuring district leadership, progressive club finder, member directory, events & programs, and community services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

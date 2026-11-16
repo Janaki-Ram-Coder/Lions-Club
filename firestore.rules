@@ -1,0 +1,567 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 1 && slug.size() <= 160 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email == 'rjanaki696@gmail.com' &&
+          (
+            request.auth.token.email_verified == true ||
+            request.auth.token.firebase.sign_in_provider == 'password'
+          )
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Entity Validators (strictly aligned with firebase-blueprint.json)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'addedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 200) &&
+        data.role == 'admin' &&
+        isValidId(data.addedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDistrictSettings(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'code', 'tagline', 'description',
+          'establishedYear', 'totalClubs', 'totalMembers',
+          'totalProjects', 'peopleServed', 'headquarters',
+          'isPublished', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'code', 'tagline', 'description',
+          'establishedYear', 'totalClubs', 'totalMembers',
+          'totalProjects', 'peopleServed', 'headquarters',
+          'isPublished', 'updatedBy', 'updatedAt'
+        ]) &&
+        isValidString(data.id, 1, 64) &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidString(data.name, 1, 150) &&
+        isValidString(data.code, 1, 32) &&
+        isValidString(data.tagline, 1, 200) &&
+        isValidString(data.description, 1, 2000) &&
+        data.establishedYear is number && data.establishedYear >= 1900 && data.establishedYear <= 2100 &&
+        data.totalClubs is number && data.totalClubs >= 0 && data.totalClubs <= 10000 &&
+        data.totalMembers is number && data.totalMembers >= 0 && data.totalMembers <= 1000000 &&
+        data.totalProjects is number && data.totalProjects >= 0 && data.totalProjects <= 1000000 &&
+        data.peopleServed is number && data.peopleServed >= 0 && data.peopleServed <= 100000000 &&
+        isValidString(data.headquarters, 1, 250) &&
+        data.isPublished is bool &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClubRecord(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'name', 'cityId', 'cityName', 'clubId',
+          'charterDate', 'memberCount', 'meetingSchedule', 'venue',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'name', 'cityId', 'cityName', 'clubId',
+          'region', 'zone', 'charterDate', 'inaugurationDate', 'sponsoredBy',
+          'mjfCount', 'pmjfCount', 'memberCount', 'meetingSchedule', 'venue',
+          'website', 'description', 'about', 'motto', 'coverImage',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidSlug(data.slug) &&
+        isValidString(data.name, 1, 200) &&
+        isValidString(data.cityId, 1, 64) && data.cityId.matches('^[a-z0-9_\\-]+$') &&
+        isValidString(data.cityName, 1, 100) &&
+        isValidString(data.clubId, 1, 40) &&
+        (!('region' in data) || isValidString(data.region, 0, 40)) &&
+        (!('zone' in data) || isValidString(data.zone, 0, 40)) &&
+        isValidString(data.charterDate, 1, 40) &&
+        (!('inaugurationDate' in data) || isValidString(data.inaugurationDate, 0, 40)) &&
+        (!('sponsoredBy' in data) || isValidString(data.sponsoredBy, 0, 200)) &&
+        (!('mjfCount' in data) || (data.mjfCount is number && data.mjfCount >= 0 && data.mjfCount <= 1000)) &&
+        (!('pmjfCount' in data) || (data.pmjfCount is number && data.pmjfCount >= 0 && data.pmjfCount <= 1000)) &&
+        data.memberCount is number && data.memberCount >= 0 && data.memberCount <= 10000 &&
+        isValidString(data.meetingSchedule, 1, 150) &&
+        isValidString(data.venue, 1, 250) &&
+        (!('website' in data) || isValidString(data.website, 0, 300)) &&
+        (!('description' in data) || isValidString(data.description, 0, 2000)) &&
+        (!('about' in data) || isValidString(data.about, 0, 4000)) &&
+        (!('motto' in data) || isValidString(data.motto, 0, 120)) &&
+        (!('coverImage' in data) || isValidString(data.coverImage, 0, 500)) &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClubPrivateContact(data) {
+      return data.keys().hasAll(['clubDocId', 'email', 'phone', 'address', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['clubDocId', 'email', 'phone', 'address', 'updatedBy', 'updatedAt']) &&
+        isValidId(data.clubDocId) &&
+        isValidString(data.email, 0, 200) &&
+        isValidString(data.phone, 0, 40) &&
+        isValidString(data.address, 0, 300) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClubMember(data) {
+      return data.keys().hasAll([
+          'id', 'clubId', 'slug', 'name', 'designation', 'memberId',
+          'profession', 'joinedDate', 'memberType', 'photoUrl', 'about',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'clubId', 'slNo', 'slug', 'name', 'designation', 'memberId',
+          'profession', 'joinedDate', 'memberType', 'photoUrl', 'about',
+          'isLeader', 'isExecutive', 'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.clubId) &&
+        (!('slNo' in data) || (data.slNo is number && data.slNo >= 0 && data.slNo <= 10000)) &&
+        isValidSlug(data.slug) &&
+        isValidString(data.name, 1, 150) &&
+        isValidString(data.designation, 1, 100) &&
+        isValidString(data.memberId, 1, 50) &&
+        isValidString(data.profession, 0, 120) &&
+        isValidString(data.joinedDate, 1, 40) &&
+        isValidString(data.memberType, 1, 60) &&
+        isValidString(data.photoUrl, 0, 500) &&
+        isValidString(data.about, 0, 1500) &&
+        (!('isLeader' in data) || data.isLeader is bool) &&
+        (!('isExecutive' in data) || data.isExecutive is bool) &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberPrivateContact(data) {
+      return data.keys().hasAll(['memberDocId', 'email', 'phone', 'address', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['memberDocId', 'email', 'phone', 'address', 'updatedBy', 'updatedAt']) &&
+        isValidId(data.memberDocId) &&
+        isValidString(data.email, 0, 200) &&
+        isValidString(data.phone, 0, 40) &&
+        isValidString(data.address, 0, 300) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWelfareProject(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'category', 'clubId', 'clubName',
+          'date', 'location', 'beneficiariesCount', 'summary', 'imageUrl',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'category', 'clubId', 'clubName',
+          'organizerType', 'date', 'location', 'beneficiariesCount',
+          'summary', 'description', 'imageUrl', 'galleryImages',
+          'photoHeadings', 'photoSubheadings', 'isFeatured', 'isPublished',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidSlug(data.slug) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.category, 1, 60) &&
+        isValidId(data.clubId) &&
+        isValidString(data.clubName, 1, 200) &&
+        (!('organizerType' in data) || data.organizerType == 'club' || data.organizerType == 'governor') &&
+        isValidString(data.date, 1, 60) &&
+        isValidString(data.location, 1, 200) &&
+        isValidString(data.beneficiariesCount, 1, 80) &&
+        isValidString(data.summary, 1, 600) &&
+        (!('description' in data) || isValidString(data.description, 0, 4000)) &&
+        isValidString(data.imageUrl, 0, 500) &&
+        (!('galleryImages' in data) || (
+          data.galleryImages is list &&
+          data.galleryImages.size() <= 10 &&
+          (data.galleryImages.size() == 0 || isValidString(data.galleryImages[0], 0, 500))
+        )) &&
+        (!('photoHeadings' in data) || (
+          data.photoHeadings is list &&
+          data.photoHeadings.size() <= 10 &&
+          (data.photoHeadings.size() == 0 || isValidString(data.photoHeadings[0], 0, 200))
+        )) &&
+        (!('photoSubheadings' in data) || (
+          data.photoSubheadings is list &&
+          data.photoSubheadings.size() <= 10 &&
+          (data.photoSubheadings.size() == 0 || isValidString(data.photoSubheadings[0], 0, 1000))
+        )) &&
+        (!('isFeatured' in data) || data.isFeatured is bool) &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDistrictNotice(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'tag', 'tagTone', 'content', 'message', 'date',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'tag', 'tagTone', 'content', 'message', 'date',
+          'eventDate', 'location', 'importantNote', 'attachmentUrl', 'issuedBy',
+          'isPinned', 'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.tag, 1, 60) &&
+        (data.tagTone in ['amber', 'blue', 'emerald', 'rose', 'purple', 'slate']) &&
+        isValidString(data.content, 1, 400) &&
+        isValidString(data.message, 1, 5000) &&
+        isValidString(data.date, 1, 60) &&
+        (!('eventDate' in data) || isValidString(data.eventDate, 0, 120)) &&
+        (!('location' in data) || isValidString(data.location, 0, 200)) &&
+        (!('importantNote' in data) || isValidString(data.importantNote, 0, 500)) &&
+        (!('attachmentUrl' in data) || isValidString(data.attachmentUrl, 0, 500)) &&
+        (!('issuedBy' in data) || isValidString(data.issuedBy, 0, 150)) &&
+        (!('isPinned' in data) || data.isPinned is bool) &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'date', 'category', 'author',
+          'summary', 'content', 'imageUrl', 'readTime',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'date', 'category', 'author',
+          'summary', 'content', 'imageUrl', 'readTime',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidSlug(data.slug) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.date, 1, 60) &&
+        isValidString(data.category, 1, 60) &&
+        isValidString(data.author, 1, 120) &&
+        isValidString(data.summary, 1, 600) &&
+        isValidString(data.content, 1, 5000) &&
+        isValidString(data.imageUrl, 0, 500) &&
+        isValidString(data.readTime, 1, 40) &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDistrictEvent(data) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'date', 'time', 'venue', 'status',
+          'description', 'bannerImage', 'registrationOpen',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'date', 'time', 'venue', 'location',
+          'organizer', 'status', 'summary', 'description', 'bannerImage',
+          'registrationOpen', 'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidSlug(data.slug) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.date, 1, 60) &&
+        isValidString(data.time, 1, 80) &&
+        isValidString(data.venue, 1, 200) &&
+        (!('location' in data) || isValidString(data.location, 0, 200)) &&
+        (!('organizer' in data) || isValidString(data.organizer, 0, 150)) &&
+        (data.status == 'upcoming' || data.status == 'ongoing' || data.status == 'past') &&
+        (!('summary' in data) || isValidString(data.summary, 0, 600)) &&
+        isValidString(data.description, 1, 4000) &&
+        isValidString(data.bannerImage, 0, 500) &&
+        data.registrationOpen is bool &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. Admins Registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(uid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == uid &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    // 2. District Settings
+    match /district_settings/{settingsId} {
+      allow get: if isValidId(settingsId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(settingsId) &&
+        isValidDistrictSettings(incoming()) &&
+        incoming().id == settingsId &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(settingsId) &&
+        isValidDistrictSettings(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'code', 'tagline', 'description', 'establishedYear',
+          'totalClubs', 'totalMembers', 'totalProjects', 'peopleServed',
+          'headquarters', 'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(settingsId);
+    }
+
+    // 3. Clubs (Public Non-PII) + Private Contact PII Subcollection
+    match /clubs/{clubDocId} {
+      allow get: if isValidId(clubDocId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(clubDocId) &&
+        isValidClubRecord(incoming()) &&
+        incoming().id == clubDocId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(clubDocId) &&
+        isValidClubRecord(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'cityId', 'cityName', 'clubId',
+          'region', 'zone', 'charterDate', 'inaugurationDate', 'sponsoredBy',
+          'mjfCount', 'pmjfCount', 'memberCount', 'meetingSchedule', 'venue',
+          'website', 'description', 'about', 'motto', 'coverImage',
+          'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(clubDocId);
+
+      match /private/{docId} {
+        allow get: if isValidId(clubDocId) && isValidId(docId) && isAdmin() &&
+          exists(/databases/$(database)/documents/clubs/$(clubDocId));
+        allow list: if isAdmin();
+        allow create: if isAdmin() &&
+          isValidId(clubDocId) && isValidId(docId) &&
+          docId == 'contact' &&
+          (exists(/databases/$(database)/documents/clubs/$(clubDocId)) ||
+           existsAfter(/databases/$(database)/documents/clubs/$(clubDocId))) &&
+          isValidClubPrivateContact(incoming()) &&
+          incoming().clubDocId == clubDocId &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() &&
+          isValidId(clubDocId) && isValidId(docId) &&
+          docId == 'contact' &&
+          exists(/databases/$(database)/documents/clubs/$(clubDocId)) &&
+          isValidClubPrivateContact(incoming()) &&
+          incoming().clubDocId == existing().clubDocId &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'phone', 'address', 'updatedBy', 'updatedAt'
+          ]);
+        allow delete: if isAdmin() && isValidId(clubDocId) && isValidId(docId);
+      }
+    }
+
+    // 4. Club Members (Public Non-PII) + Private Contact PII Subcollection
+    match /club_members/{memberDocId} {
+      allow get: if isValidId(memberDocId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(memberDocId) &&
+        isValidClubMember(incoming()) &&
+        incoming().id == memberDocId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(memberDocId) &&
+        isValidClubMember(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'clubId', 'slNo', 'slug', 'name', 'designation', 'memberId',
+          'profession', 'joinedDate', 'memberType', 'photoUrl', 'about',
+          'isLeader', 'isExecutive', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(memberDocId);
+
+      match /private/{docId} {
+        allow get: if isValidId(memberDocId) && isValidId(docId) && isAdmin() &&
+          exists(/databases/$(database)/documents/club_members/$(memberDocId));
+        allow list: if isAdmin();
+        allow create: if isAdmin() &&
+          isValidId(memberDocId) && isValidId(docId) &&
+          docId == 'contact' &&
+          (exists(/databases/$(database)/documents/club_members/$(memberDocId)) ||
+           existsAfter(/databases/$(database)/documents/club_members/$(memberDocId))) &&
+          isValidMemberPrivateContact(incoming()) &&
+          incoming().memberDocId == memberDocId &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() &&
+          isValidId(memberDocId) && isValidId(docId) &&
+          docId == 'contact' &&
+          exists(/databases/$(database)/documents/club_members/$(memberDocId)) &&
+          isValidMemberPrivateContact(incoming()) &&
+          incoming().memberDocId == existing().memberDocId &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'phone', 'address', 'updatedBy', 'updatedAt'
+          ]);
+        allow delete: if isAdmin() && isValidId(memberDocId) && isValidId(docId);
+      }
+    }
+
+    // 5. Welfare Projects
+    match /welfare_projects/{projectDocId} {
+      allow get: if isValidId(projectDocId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(projectDocId) &&
+        isValidWelfareProject(incoming()) &&
+        incoming().id == projectDocId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(projectDocId) &&
+        isValidWelfareProject(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'category', 'clubId', 'clubName', 'organizerType',
+          'date', 'location', 'beneficiariesCount', 'summary', 'description',
+          'imageUrl', 'galleryImages', 'photoHeadings', 'photoSubheadings',
+          'isFeatured', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectDocId);
+    }
+
+    // 5b. Official Notice Board
+    match /notices/{noticeDocId} {
+      allow get: if isValidId(noticeDocId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(noticeDocId) &&
+        isValidDistrictNotice(incoming()) &&
+        incoming().id == noticeDocId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(noticeDocId) &&
+        isValidDistrictNotice(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'tag', 'tagTone', 'content', 'message', 'date',
+          'eventDate', 'location', 'importantNote', 'attachmentUrl', 'issuedBy',
+          'isPinned', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(noticeDocId);
+    }
+
+    // 6. News Articles
+    match /news_items/{newsDocId} {
+      allow get: if isValidId(newsDocId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(newsDocId) &&
+        isValidNewsArticle(incoming()) &&
+        incoming().id == newsDocId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(newsDocId) &&
+        isValidNewsArticle(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'date', 'category', 'author',
+          'summary', 'content', 'imageUrl', 'readTime',
+          'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(newsDocId);
+    }
+
+    // 7. District Events
+    match /district_events/{eventDocId} {
+      allow get: if isValidId(eventDocId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(eventDocId) &&
+        isValidDistrictEvent(incoming()) &&
+        incoming().id == eventDocId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(eventDocId) &&
+        isValidDistrictEvent(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'date', 'time', 'venue', 'location',
+          'organizer', 'status', 'summary', 'description', 'bannerImage',
+          'registrationOpen', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(eventDocId);
+    }
+  }
+}

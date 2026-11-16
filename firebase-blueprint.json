@@ -1,0 +1,780 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized district administrator record granting admin panel write access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified email address of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the administrator who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "role", "addedBy", "createdAt"]
+    },
+    "DistrictSettings": {
+      "title": "DistrictSettings",
+      "description": "District-wide summary metrics, tagline, and headquarters information displayed across the website.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "establishedYear": {
+          "type": "number"
+        },
+        "totalClubs": {
+          "type": "number"
+        },
+        "totalMembers": {
+          "type": "number"
+        },
+        "totalProjects": {
+          "type": "number"
+        },
+        "peopleServed": {
+          "type": "number"
+        },
+        "headquarters": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "code", "tagline", "description", "establishedYear", "totalClubs", "totalMembers", "totalProjects", "peopleServed", "headquarters", "isPublished", "updatedBy", "updatedAt"]
+    },
+    "ClubRecord": {
+      "title": "ClubRecord",
+      "description": "Public directory record for a Lions or Leo Club in District 322C4.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "cityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "cityName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "clubId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "zone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "charterDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "inaugurationDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sponsoredBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "mjfCount": {
+          "type": "number"
+        },
+        "pmjfCount": {
+          "type": "number"
+        },
+        "memberCount": {
+          "type": "number"
+        },
+        "meetingSchedule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "motto": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "slug", "name", "cityId", "cityName", "clubId", "charterDate", "memberCount", "meetingSchedule", "venue", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ClubPrivateContact": {
+      "title": "ClubPrivateContact",
+      "description": "Restricted administrative contact PII for a club, accessible only to verified admins.",
+      "type": "object",
+      "properties": {
+        "clubDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["clubDocId", "email", "phone", "address", "updatedBy", "updatedAt"]
+    },
+    "ClubMember": {
+      "title": "ClubMember",
+      "description": "Public roster entry for a club member (without PII).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slNo": {
+          "type": "number"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "profession": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "joinedDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "memberType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "isLeader": {
+          "type": "boolean"
+        },
+        "isExecutive": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "clubId", "slug", "name", "designation", "memberId", "profession", "joinedDate", "memberType", "photoUrl", "about", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MemberPrivateContact": {
+      "title": "MemberPrivateContact",
+      "description": "Restricted PII contact details for a member, accessible only to verified admins.",
+      "type": "object",
+      "properties": {
+        "memberDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["memberDocId", "email", "phone", "address", "updatedBy", "updatedAt"]
+    },
+    "WelfareProject": {
+      "title": "WelfareProject",
+      "description": "Humanitarian service project / club activity published on the website.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "clubId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "beneficiariesCount": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "organizerType": {
+          "type": "string",
+          "enum": ["club", "governor"],
+          "description": "Whether the activity was organized by a specific club or the District Governor."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Up to 10 ImgBB or hosted image URLs for this activity."
+        },
+        "photoHeadings": {
+          "type": "array",
+          "description": "Optional per-image headings aligned by index with galleryImages."
+        },
+        "photoSubheadings": {
+          "type": "array",
+          "description": "Optional per-image subheadings aligned by index with galleryImages."
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "slug", "title", "category", "clubId", "clubName", "date", "location", "beneficiariesCount", "summary", "imageUrl", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DistrictNotice": {
+      "title": "DistrictNotice",
+      "description": "Official Notice Board announcement stored in Firestore and shown in the site notice bar and modal.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "tagTone": {
+          "type": "string",
+          "enum": ["amber", "blue", "emerald", "rose", "purple", "slate"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "eventDate": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "importantNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "issuedBy": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "tag", "tagTone", "content", "message", "date", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Official district news update published by administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "readTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "slug", "title", "date", "category", "author", "summary", "content", "imageUrl", "readTime", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DistrictEvent": {
+      "title": "DistrictEvent",
+      "description": "District event announcement published by administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "organizer": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "status": {
+          "type": "string",
+          "enum": ["upcoming", "ongoing", "past"]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "bannerImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "registrationOpen": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "slug", "title", "date", "time", "venue", "status", "description", "bannerImage", "registrationOpen", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry controlling write access to district Firestore collections."
+    },
+    "/district_settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/DistrictSettings" },
+      "description": "District-level summary counters and metadata."
+    },
+    "/clubs/{clubDocId}": {
+      "schema": { "$ref": "#/entities/ClubRecord" },
+      "description": "Public directory entries for Lions and Leo clubs."
+    },
+    "/clubs/{clubDocId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/ClubPrivateContact" },
+      "description": "Restricted PII contact details for clubs."
+    },
+    "/club_members/{memberDocId}": {
+      "schema": { "$ref": "#/entities/ClubMember" },
+      "description": "Public roster entries for club members."
+    },
+    "/club_members/{memberDocId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/MemberPrivateContact" },
+      "description": "Restricted PII contact details for members."
+    },
+    "/welfare_projects/{projectDocId}": {
+      "schema": { "$ref": "#/entities/WelfareProject" },
+      "description": "Service and welfare projects published by club and district admins."
+    },
+    "/notices/{noticeDocId}": {
+      "schema": { "$ref": "#/entities/DistrictNotice" },
+      "description": "Official Notice Board announcements created by administrators."
+    },
+    "/news_items/{newsDocId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "District news items published by administrators."
+    },
+    "/district_events/{eventDocId}": {
+      "schema": { "$ref": "#/entities/DistrictEvent" },
+      "description": "District events published by administrators."
+    }
+  }
+}
