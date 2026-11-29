@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Menu, X, ShieldAlert, ChevronDown, ChevronRight } from 'lucide-react';
 import { LionsEmblem } from './LionsEmblem';
+import { useHistoryBackClose } from '../../hooks/useHistoryBackClose';
 
 interface HeaderProps {
   currentPath: string;
@@ -24,6 +25,21 @@ export const Header: React.FC<HeaderProps> = ({
   const leadershipDropdownRef = useRef<HTMLDivElement>(null);
   const eventsDropdownRef = useRef<HTMLDivElement>(null);
   const districtCommandTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  useHistoryBackClose(isMobileMenuOpen, closeMobileMenu, 'header-mobile-menu');
+
+  // Ensure open menus/dropdowns close smoothly on browser Back/Forward route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsAboutDropdownOpen(false);
+    setIsLeadershipDropdownOpen(false);
+    setIsEventsDropdownOpen(false);
+    setIsDistrictCommandHovered(false);
+  }, [currentPath]);
 
   const handleDistrictCommandEnter = () => {
     if (districtCommandTimeoutRef.current) {

@@ -3,6 +3,7 @@ import {
   X, ChevronLeft, ChevronRight, Calendar, MapPin, 
   Shield, Award, Users, Image as ImageIcon
 } from 'lucide-react';
+import { useHistoryBackClose } from '../../hooks/useHistoryBackClose';
 
 export interface ActivityPhotoItem {
   url: string;
@@ -34,6 +35,8 @@ export const ActivityDetailModal: React.FC<ActivityDetailModalProps> = ({
   onClose,
   activity,
 }) => {
+  useHistoryBackClose(isOpen && Boolean(activity), onClose, 'activity-detail-modal');
+
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isTextExpanded, setIsTextExpanded] = useState(false);
   const [needsExpansion, setNeedsExpansion] = useState(false);

@@ -6,6 +6,7 @@ import {
 import { LionsEmblem } from './LionsEmblem';
 import { useData } from '../../context/DataContext';
 import { DistrictNotice, NoticeTagTone } from '../../types';
+import { useHistoryBackClose } from '../../hooks/useHistoryBackClose';
 
 export interface NoticeDetail {
   id: string;
@@ -70,6 +71,7 @@ export const NoticeBoardModal: React.FC<NoticeBoardModalProps> = ({
   onClose,
   initialNoticeId,
 }) => {
+  useHistoryBackClose(isOpen, onClose, 'notice-board-modal');
   const { notices } = useData();
 
   const resolvedNotices = useMemo<NoticeDetail[]>(() => {

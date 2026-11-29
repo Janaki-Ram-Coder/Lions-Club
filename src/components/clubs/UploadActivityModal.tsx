@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { uploadImageToImgBB } from '../../utils/imgbb';
 import { useFirebase } from '../../context/FirebaseContext';
+import { useHistoryBackClose } from '../../hooks/useHistoryBackClose';
 
 export interface PhotoEntry {
   url: string;
@@ -67,6 +68,7 @@ export const UploadActivityModal: React.FC<UploadActivityModalProps> = ({
   clubName,
   onAddActivity,
 }) => {
+  useHistoryBackClose(isOpen, onClose, 'upload-activity-modal');
   const { user, isAdmin, signInWithEmail, signOutUser } = useFirebase();
 
   const [title, setTitle] = useState('');
